@@ -35,7 +35,7 @@ class LoggingMessage(
 
   private companion object {
 
-    val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
     val TIME_STYLE: Style = Style.newStyle().faint(true)
     val MSG_STYLE: Style = Style.newStyle().foreground(Colors.WHITE)
     const val MAX_LEVEL_LENGTH = 5

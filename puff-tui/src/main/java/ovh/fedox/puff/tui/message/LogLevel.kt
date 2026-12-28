@@ -17,7 +17,7 @@ import ovh.fedox.puff.tui.Colors
 enum class LogLevel(val color: Color) {
 
   DEBUG(Colors.GREEN),
-  INFO(Colors.BLUE),
+  INFO(Colors.STONE),
   WARN(Colors.YELLOW),
   ERROR(Colors.RED)
 }

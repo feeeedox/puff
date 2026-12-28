@@ -11,27 +11,70 @@
 
 package ovh.fedox.puff.controller.view
 
+import com.williamcallahan.tui4j.compat.bubbles.textinput.TextInput
 import com.williamcallahan.tui4j.compat.bubbletea.Command
+import com.williamcallahan.tui4j.compat.bubbletea.KeyPressMessage
 import com.williamcallahan.tui4j.compat.bubbletea.Message
 import com.williamcallahan.tui4j.compat.bubbletea.Model
 import com.williamcallahan.tui4j.compat.bubbletea.UpdateResult
+import com.williamcallahan.tui4j.compat.bubbletea.input.key.KeyType
 import com.williamcallahan.tui4j.compat.lipgloss.Style
+import java.time.LocalDateTime
+import ovh.fedox.puff.controller.command.CommandService
 import ovh.fedox.puff.tui.Colors
 import ovh.fedox.puff.tui.Constants
+import ovh.fedox.puff.tui.message.LogLevel
 import ovh.fedox.puff.tui.message.LoggingMessage
 
-class HomeView : Model {
+class ClearLogMessage : Message
+
+class HomeView(val commands: CommandService) : Model {
 
   private val logMessages = mutableListOf<LoggingMessage>()
 
+  lateinit var textInput: TextInput
+
   override fun init(): Command? {
+    textInput = TextInput()
+    textInput.setPlaceholder("Type a command...")
+    textInput.focus()
+    textInput.setPrompt("~ ❯ ")
+    textInput.setPromptStyle(Style.newStyle().foreground(Colors.PRIMARY))
+
+    textInput.setShowSuggestions(true)
+    textInput.setSuggestions(commands.commands.map { it.name }.toTypedArray())
+
     return Command.sequence()
   }
 
   override fun update(msg: Message): UpdateResult<out Model?> {
-
     if (msg is LoggingMessage) {
       logMessages.add(msg)
+    }
+
+    if (msg is ClearLogMessage) {
+      logMessages.clear()
+    }
+
+    if (msg is KeyPressMessage) {
+      if (msg.key.type == KeyType.keyCR) {
+        val textInputValue = textInput.value().trim()
+        textInput.setValue("")
+
+        val command = textInputValue.split(" ")[0]
+
+        if (!commands.exists(command)) {
+          logMessages.add(LoggingMessage(LocalDateTime.now(), LogLevel.ERROR, "Command not found: $command"))
+        }
+
+        if (commands.exists(command)) {
+          commands.executeCommand(command, textInputValue.split(" ").drop(1)) { level, string ->
+            logMessages.add(LoggingMessage(LocalDateTime.now(), level, string))
+          }
+        }
+      }
+
+      textInput.update(msg)
     }
 
     return UpdateResult.from(this)
@@ -42,6 +85,6 @@ class HomeView : Model {
       logMessages.joinToString(
         "\n"
       ) { it.format() }
-    }"
+    }\n\n${textInput.view()}"
   }
 }

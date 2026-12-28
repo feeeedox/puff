@@ -22,7 +22,11 @@ object Colors {
   val BLUE: Color = Color.color("#85D4FF")
   val GREEN: Color = Color.color("#5CFEAB")
   val RED: Color = Color.color("#FF5C5C")
+  val STONE: Color = Color.color("#A8A29E")
+  val SAND: Color = Color.color("#D6C5A9")
+  val PEACH: Color = Color.color("#E09F7D")
   val PINK: Color = Color.color("#FFC2CA")
+  val GRAY: Color = Color.color("#9CA3AF")
 
   val PRIMARY: Color = ORANGE
 }

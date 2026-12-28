@@ -60,9 +60,18 @@ tasks.shadowJar {
   manifest {
     attributes["Main-Class"] = "ovh.fedox.puff.controller.Controller"
   }
+
+  finalizedBy(deployTesting)
 }
 
 
 application {
   mainClass.set("ovh.fedox.puff.controller.Controller")
+}
+
+val deployTesting by tasks.registering(Copy::class) {
+  dependsOn(tasks.shadowJar)
+  from(tasks.shadowJar.flatMap { it.archiveFile })
+  into("/mnt/externe_ssd/Development/projects/puff/testing/controller")
+  rename { "puff-controller-${project.version}.jar" }
 }
