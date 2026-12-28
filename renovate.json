@@ -1,0 +1,51 @@
+
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":separateMajorReleases",
+    ":combinePatchMinorReleases",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "rebaseWhen": "conflicted",
+  "dependencyDashboard": true,
+  "labels": [
+    "dependencies"
+  ],
+  "ignorePaths": [
+    "**/wiki/**"
+  ],
+  "packageRules": [
+    {
+      "description": "Group Kotlin libraries & Coroutines",
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlin[.:]/",
+        "/^org\\.jetbrains\\.kotlinx:/",
+        "io.github.oshai:kotlin-logging-jvm"
+      ],
+      "groupName": "kotlin ecosystem"
+    },
+    {
+      "description": "Group XYZSD Fluent translation modules",
+      "matchPackageNames": [
+        "/^net\\.xyzsd\\.fluent:/"
+      ],
+      "groupName": "fluent translation packages"
+    },
+    {
+      "description": "Automerge minor and patch updates for non-critical core deps",
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "matchPackageNames": [
+        "org.jetbrains:annotations",
+        "org.slf4j:slf4j-simple"
+      ],
+      "automerge": true
+    }
+  ]
+}
