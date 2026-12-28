@@ -1,0 +1,8 @@
+[versions]
+tui4j = "0.3.5"
+shadow = "9.6.1"
+[libraries]
+tui4j = { module = "com.williamcallahan:tui4j", version.ref = "tui4j" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
