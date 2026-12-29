@@ -9,7 +9,7 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.tui
+package ovh.fedox.puff.controller.tui.theme
 
 object Constants {
 

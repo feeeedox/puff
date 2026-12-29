@@ -32,4 +32,3 @@ plugins {
 include("puff-common")
 include("puff-controller")
 include("puff-node")
-include("puff-tui")

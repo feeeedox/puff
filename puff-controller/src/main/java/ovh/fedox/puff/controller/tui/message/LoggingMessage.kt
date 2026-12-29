@@ -9,13 +9,15 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.tui.message
+package ovh.fedox.puff.controller.tui.message
 
 import com.williamcallahan.tui4j.compat.bubbletea.Message
 import com.williamcallahan.tui4j.compat.lipgloss.Style
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import ovh.fedox.puff.tui.Colors
+import ovh.fedox.puff.common.log.LogLevel
+import ovh.fedox.puff.controller.tui.color
+import ovh.fedox.puff.controller.tui.theme.Colors
 
 class LoggingMessage(
   val timestamp: LocalDateTime,

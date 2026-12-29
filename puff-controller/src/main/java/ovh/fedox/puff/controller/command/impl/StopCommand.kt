@@ -11,9 +11,9 @@
 
 package ovh.fedox.puff.controller.command.impl
 
+import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.controller.Controller
 import ovh.fedox.puff.controller.command.model.Command
-import ovh.fedox.puff.tui.message.LogLevel
 
 class StopCommand(val controller: Controller) : Command {
 

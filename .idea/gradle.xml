@@ -11,7 +11,6 @@
             <option value="$PROJECT_DIR$/puff-common" />
             <option value="$PROJECT_DIR$/puff-controller" />
             <option value="$PROJECT_DIR$/puff-node" />
-            <option value="$PROJECT_DIR$/puff-tui" />
           </set>
         </option>
         <option name="myGradleHome" value="" />

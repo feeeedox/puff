@@ -25,7 +25,6 @@ repositories {
 
 dependencies {
   implementation(projects.puffCommon)
-  implementation(projects.puffTui)
   implementation(libs.bundles.nightConfig)
   implementation(libs.tui4j)
 }

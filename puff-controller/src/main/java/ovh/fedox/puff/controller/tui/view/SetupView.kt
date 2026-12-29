@@ -9,7 +9,7 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.controller.view
+package ovh.fedox.puff.controller.tui.view
 
 import com.williamcallahan.tui4j.compat.bubbletea.Command
 import com.williamcallahan.tui4j.compat.bubbletea.KeyPressMessage
@@ -18,9 +18,9 @@ import com.williamcallahan.tui4j.compat.bubbletea.Model
 import com.williamcallahan.tui4j.compat.bubbletea.UpdateResult
 import com.williamcallahan.tui4j.compat.bubbletea.input.key.KeyType
 import com.williamcallahan.tui4j.compat.lipgloss.Style
-import ovh.fedox.puff.tui.Colors
-import ovh.fedox.puff.tui.Constants
-import ovh.fedox.puff.tui.message.GoBackMessage
+import ovh.fedox.puff.controller.tui.message.GoBackMessage
+import ovh.fedox.puff.controller.tui.theme.Colors
+import ovh.fedox.puff.controller.tui.theme.Constants
 
 class SetupView : Model {
 

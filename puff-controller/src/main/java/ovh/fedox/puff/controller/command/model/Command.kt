@@ -11,7 +11,7 @@
 
 package ovh.fedox.puff.controller.command.model
 
-import ovh.fedox.puff.tui.message.LogLevel
+import ovh.fedox.puff.common.log.LogLevel
 
 interface Command {
 

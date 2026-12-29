@@ -9,15 +9,16 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.tui.message
+package ovh.fedox.puff.controller.tui
 
 import com.williamcallahan.tui4j.compat.lipgloss.color.Color
-import ovh.fedox.puff.tui.Colors
+import ovh.fedox.puff.common.log.LogLevel
+import ovh.fedox.puff.controller.tui.theme.Colors
 
-enum class LogLevel(val color: Color) {
-
-  DEBUG(Colors.GREEN),
-  INFO(Colors.STONE),
-  WARN(Colors.YELLOW),
-  ERROR(Colors.RED)
-}
+val LogLevel.color: Color
+  get() = when (this) {
+    LogLevel.DEBUG -> Colors.GREEN
+    LogLevel.INFO  -> Colors.STONE
+    LogLevel.WARN  -> Colors.YELLOW
+    LogLevel.ERROR -> Colors.RED
+  }

@@ -9,14 +9,14 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.controller.view
+package ovh.fedox.puff.controller.tui
 
 import com.williamcallahan.tui4j.compat.bubbletea.Command
 import com.williamcallahan.tui4j.compat.bubbletea.Message
 import com.williamcallahan.tui4j.compat.bubbletea.Model
 import com.williamcallahan.tui4j.compat.bubbletea.UpdateResult
-import ovh.fedox.puff.tui.message.GoBackMessage
-import ovh.fedox.puff.tui.message.SwitchViewMessage
+import ovh.fedox.puff.controller.tui.message.GoBackMessage
+import ovh.fedox.puff.controller.tui.message.SwitchViewMessage
 
 class AppModel(private var currentView: Model) : Model {
 

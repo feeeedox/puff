@@ -18,6 +18,7 @@ import com.williamcallahan.tui4j.compat.bubbletea.QuitMessage
 import java.nio.file.Path
 import java.time.LocalDateTime
 import java.util.concurrent.Executors
+import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.controller.command.CommandService
 import ovh.fedox.puff.controller.command.impl.ClearCommand
 import ovh.fedox.puff.controller.command.impl.EchoCommand
@@ -26,18 +27,17 @@ import ovh.fedox.puff.controller.command.impl.SetupCommand
 import ovh.fedox.puff.controller.command.impl.StopCommand
 import ovh.fedox.puff.controller.command.impl.TestCommand
 import ovh.fedox.puff.controller.config.ConfigService
-import ovh.fedox.puff.controller.view.AppModel
-import ovh.fedox.puff.controller.view.HomeView
-import ovh.fedox.puff.tui.message.LogLevel
-import ovh.fedox.puff.tui.message.LoggingMessage
-import ovh.fedox.puff.tui.message.SwitchViewMessage
+import ovh.fedox.puff.controller.tui.AppModel
+import ovh.fedox.puff.controller.tui.message.LoggingMessage
+import ovh.fedox.puff.controller.tui.message.SwitchViewMessage
+import ovh.fedox.puff.controller.tui.view.HomeView
 
 class Controller {
 
   val configService = ConfigService(this)
   val commands = CommandService()
 
-  val workingDirectory = Path.of(Controller::class.java.protectionDomain.codeSource.location.toURI()).parent
+  val workingDirectory: Path = Path.of(Controller::class.java.protectionDomain.codeSource.location.toURI()).parent
   private val executor = Executors.newVirtualThreadPerTaskExecutor()
   private lateinit var program: Program
 

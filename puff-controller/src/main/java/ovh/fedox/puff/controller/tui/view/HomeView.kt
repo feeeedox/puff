@@ -9,7 +9,7 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.controller.view
+package ovh.fedox.puff.controller.tui.view
 
 import com.williamcallahan.tui4j.compat.bubbles.textinput.TextInput
 import com.williamcallahan.tui4j.compat.bubbletea.Command
@@ -20,11 +20,11 @@ import com.williamcallahan.tui4j.compat.bubbletea.UpdateResult
 import com.williamcallahan.tui4j.compat.bubbletea.input.key.KeyType
 import com.williamcallahan.tui4j.compat.lipgloss.Style
 import java.time.LocalDateTime
+import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.controller.command.CommandService
-import ovh.fedox.puff.tui.Colors
-import ovh.fedox.puff.tui.Constants
-import ovh.fedox.puff.tui.message.LogLevel
-import ovh.fedox.puff.tui.message.LoggingMessage
+import ovh.fedox.puff.controller.tui.message.LoggingMessage
+import ovh.fedox.puff.controller.tui.theme.Colors
+import ovh.fedox.puff.controller.tui.theme.Constants
 
 class ClearLogMessage : Message
 

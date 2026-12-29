@@ -11,10 +11,10 @@
 
 package ovh.fedox.puff.controller.command.impl
 
+import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.controller.command.CommandService
 import ovh.fedox.puff.controller.command.model.Command
-import ovh.fedox.puff.tui.Styles
-import ovh.fedox.puff.tui.message.LogLevel
+import ovh.fedox.puff.controller.tui.theme.Styles
 
 class HelpCommand(val commandService: CommandService) : Command {
 

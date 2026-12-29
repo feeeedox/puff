@@ -9,25 +9,11 @@
  * Contact: florian@familie-ohldag.de
  */
 
-plugins {
-  id("java")
-  kotlin("jvm")
-}
+package ovh.fedox.puff.controller.tui.message
 
-group = "ovh.fedox"
-version = "1.0.0"
+import com.williamcallahan.tui4j.compat.bubbletea.Message
+import com.williamcallahan.tui4j.compat.bubbletea.Model
 
-repositories {
-  mavenCentral()
-}
-
-dependencies {
-  compileOnly(libs.tui4j)
-}
-
-tasks.test {
-  useJUnitPlatform()
-}
-kotlin {
-  jvmToolchain(25)
-}
+data class SwitchViewMessage(
+  val view: Model
+) : Message

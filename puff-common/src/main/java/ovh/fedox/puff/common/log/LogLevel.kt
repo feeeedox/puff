@@ -9,8 +9,9 @@
  * Contact: florian@familie-ohldag.de
  */
 
-package ovh.fedox.puff.tui.message
+package ovh.fedox.puff.common.log
 
-import com.williamcallahan.tui4j.compat.bubbletea.Message
+enum class LogLevel {
 
-class GoBackMessage : Message
+  DEBUG, INFO, WARN, ERROR;
+}
