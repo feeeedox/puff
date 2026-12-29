@@ -11,12 +11,19 @@
 
 package ovh.fedox.puff.controller.config
 
+import com.electronwill.nightconfig.core.file.FileConfig
 import kotlin.io.path.exists
 import ovh.fedox.puff.controller.Controller
 
 class ConfigService(val controller: Controller) {
 
+  val config: FileConfig = FileConfig.of("config.toml")
+
   fun firstRun(): Boolean {
     return !controller.workingDirectory.resolve(".puff").exists()
+  }
+
+  fun loadConfig() {
+    config.load()
   }
 }

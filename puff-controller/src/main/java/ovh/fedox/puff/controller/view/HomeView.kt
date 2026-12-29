@@ -57,7 +57,7 @@ class HomeView(val commands: CommandService) : Model {
     }
 
     if (msg is KeyPressMessage) {
-      if (msg.key.type == KeyType.keyCR) {
+      if (msg.key.type == KeyType.keyCR) { // this seems to be the enter key, idk if it's the same on all platforms, but it works on my machine 🤷
         val textInputValue = textInput.value().trim()
         textInput.setValue("")
 

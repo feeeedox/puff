@@ -12,6 +12,7 @@
 package ovh.fedox.puff.controller
 
 import com.williamcallahan.tui4j.compat.bubbletea.Message
+import com.williamcallahan.tui4j.compat.bubbletea.Model
 import com.williamcallahan.tui4j.compat.bubbletea.Program
 import com.williamcallahan.tui4j.compat.bubbletea.QuitMessage
 import java.nio.file.Path
@@ -21,16 +22,19 @@ import ovh.fedox.puff.controller.command.CommandService
 import ovh.fedox.puff.controller.command.impl.ClearCommand
 import ovh.fedox.puff.controller.command.impl.EchoCommand
 import ovh.fedox.puff.controller.command.impl.HelpCommand
+import ovh.fedox.puff.controller.command.impl.SetupCommand
 import ovh.fedox.puff.controller.command.impl.StopCommand
 import ovh.fedox.puff.controller.command.impl.TestCommand
 import ovh.fedox.puff.controller.config.ConfigService
+import ovh.fedox.puff.controller.view.AppModel
 import ovh.fedox.puff.controller.view.HomeView
 import ovh.fedox.puff.tui.message.LogLevel
 import ovh.fedox.puff.tui.message.LoggingMessage
+import ovh.fedox.puff.tui.message.SwitchViewMessage
 
 class Controller {
 
-  val config = ConfigService(this)
+  val configService = ConfigService(this)
   val commands = CommandService()
 
   val workingDirectory = Path.of(Controller::class.java.protectionDomain.codeSource.location.toURI()).parent
@@ -38,18 +42,26 @@ class Controller {
   private lateinit var program: Program
 
   fun start() {
-    program = Program(HomeView(commands))
+    program = Program(AppModel(HomeView(commands)))
 
     Runtime.getRuntime().addShutdownHook(Thread {
       shutdown()
     })
 
     executor.submit {
-      bootstrap()
+      try {
+        bootstrap()
+      } catch (e: Exception) {
+        log(LogLevel.ERROR, "Error during bootstrap: ${e.message}")
+      }
     }
 
     program.run()
     shutdown()
+  }
+
+  fun switchView(view: Model) {
+    program.send(SwitchViewMessage(view))
   }
 
   fun stop() {
@@ -63,7 +75,8 @@ class Controller {
   }
 
   private fun bootstrap() {
-    if (config.firstRun()) log(LogLevel.WARN, "Welcome to Puff! Run 'setup' to complete initial configuration.")
+    if (configService.firstRun()) log(LogLevel.WARN, "Welcome to Puff! Run 'setup' to complete initial configuration.")
+    configService.loadConfig()
 
     registerCommands()
   }
@@ -73,6 +86,7 @@ class Controller {
     commands.registerCommand(EchoCommand())
     commands.registerCommand(HelpCommand(commands))
     commands.registerCommand(ClearCommand(this))
+    commands.registerCommand(SetupCommand(this))
     commands.registerCommand(StopCommand(this))
   }
 
