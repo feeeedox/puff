@@ -25,7 +25,10 @@ repositories {
 
 dependencies {
   implementation(projects.puffCommon)
+  implementation(projects.puffConsole)
   implementation(libs.bundles.nightConfig)
+  implementation(libs.nats)
+  implementation(libs.kotlinxSerializationJson)
   implementation(libs.tui4j)
 }
 
@@ -74,4 +77,12 @@ val deployTesting by tasks.registering(Copy::class) {
   from(tasks.shadowJar.flatMap { it.archiveFile })
   into("/mnt/externe_ssd/Development/projects/puff/testing/controller")
   rename { "puff-controller-${project.version}.jar" }
+}
+
+tasks.jar {
+  manifest {
+    attributes(
+      "Implementation-Version" to project.version
+    )
+  }
 }

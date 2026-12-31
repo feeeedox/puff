@@ -2,10 +2,15 @@
 tui4j = "0.3.5"
 shadow = "9.6.1"
 nightConfig = "3.9.0"
+nats = "2.27.0"
+kotlinxSerialization = "1.13.0"
+
 [libraries]
 tui4j = { module = "com.williamcallahan:tui4j", version.ref = "tui4j" }
 nightConfigCore = { module = "com.electronwill.night-config:core", version.ref = "nightConfig" }
 nightConfigToml = { module = "com.electronwill.night-config:toml", version.ref = "nightConfig" }
+kotlinxSerializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+nats = { module = "io.nats:jnats", version.ref = "nats" }
 
 [bundles]
 nightConfig = ["nightConfigCore", "nightConfigToml"]

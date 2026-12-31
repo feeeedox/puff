@@ -22,6 +22,15 @@ pluginManagement {
   plugins {
     kotlin("kapt")
     kotlin("jvm") version "2.4.21"
+    kotlin("plugin.serialization") version "2.4.21"
+  }
+}
+
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+  repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
   }
 }
 
@@ -32,3 +41,5 @@ plugins {
 include("puff-common")
 include("puff-controller")
 include("puff-node")
+
+include("puff-console")

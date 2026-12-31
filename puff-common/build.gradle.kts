@@ -12,6 +12,7 @@
 plugins {
   id("java")
   kotlin("jvm")
+  kotlin("plugin.serialization")
 }
 
 group = "ovh.fedox"
@@ -22,6 +23,9 @@ repositories {
 }
 
 dependencies {
+  compileOnly(libs.kotlinxSerializationJson)
+  compileOnly(libs.bundles.nightConfig)
+  compileOnly(libs.nats)
   compileOnly(libs.tui4j)
 }
 

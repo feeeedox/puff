@@ -11,99 +11,50 @@
 
 package ovh.fedox.puff.controller
 
-import com.williamcallahan.tui4j.compat.bubbletea.Message
-import com.williamcallahan.tui4j.compat.bubbletea.Model
-import com.williamcallahan.tui4j.compat.bubbletea.Program
-import com.williamcallahan.tui4j.compat.bubbletea.QuitMessage
 import java.nio.file.Path
-import java.time.LocalDateTime
-import java.util.concurrent.Executors
-import ovh.fedox.puff.common.log.LogLevel
-import ovh.fedox.puff.controller.command.CommandService
-import ovh.fedox.puff.controller.command.impl.ClearCommand
-import ovh.fedox.puff.controller.command.impl.EchoCommand
-import ovh.fedox.puff.controller.command.impl.HelpCommand
-import ovh.fedox.puff.controller.command.impl.SetupCommand
-import ovh.fedox.puff.controller.command.impl.StopCommand
-import ovh.fedox.puff.controller.command.impl.TestCommand
-import ovh.fedox.puff.controller.config.ConfigService
-import ovh.fedox.puff.controller.tui.AppModel
-import ovh.fedox.puff.controller.tui.message.LoggingMessage
-import ovh.fedox.puff.controller.tui.message.SwitchViewMessage
-import ovh.fedox.puff.controller.tui.view.HomeView
+import ovh.fedox.puff.console.PuffApplication
+import ovh.fedox.puff.controller.command.NodesCommand
+import ovh.fedox.puff.controller.command.SetupCommand
+import ovh.fedox.puff.controller.node.NodeRegistry
 
-class Controller {
+class Controller : PuffApplication(
+  clientName = "puff-controller",
+  workingDirectory = Path.of(Controller::class.java.protectionDomain.codeSource.location.toURI()).parent
+) {
 
-  val configService = ConfigService(this)
-  val commands = CommandService()
+  private val nodeRegistry = NodeRegistry(this)
 
-  val workingDirectory: Path = Path.of(Controller::class.java.protectionDomain.codeSource.location.toURI()).parent
-  private val executor = Executors.newVirtualThreadPerTaskExecutor()
-  private lateinit var program: Program
-
-  fun start() {
-    program = Program(AppModel(HomeView(commands)))
-
-    Runtime.getRuntime().addShutdownHook(Thread {
-      shutdown()
-    })
-
-    executor.submit {
-      try {
-        bootstrap()
-      } catch (e: Exception) {
-        log(LogLevel.ERROR, "Error during bootstrap: ${e.message}")
-      }
-    }
-
-    program.run()
-    shutdown()
+  override fun registerCommands() {
+    commandService.registerCommand(NodesCommand(nodeRegistry))
+    commandService.registerCommand(SetupCommand(this))
   }
 
-  fun switchView(view: Model) {
-    program.send(SwitchViewMessage(view))
-  }
+  override fun bootstrap() {
+    nodeRegistry.startDispatcher()
 
-  fun stop() {
-    program.send(QuitMessage())
-
-    shutdown()
-  }
-
-  fun sendMessage(message: Message) {
-    program.send(message)
-  }
-
-  private fun bootstrap() {
-    if (configService.firstRun()) log(LogLevel.WARN, "Welcome to Puff! Run 'setup' to complete initial configuration.")
-    configService.loadConfig()
-
-    registerCommands()
-  }
-
-  private fun registerCommands() {
-    commands.registerCommand(TestCommand())
-    commands.registerCommand(EchoCommand())
-    commands.registerCommand(HelpCommand(commands))
-    commands.registerCommand(ClearCommand(this))
-    commands.registerCommand(SetupCommand(this))
-    commands.registerCommand(StopCommand(this))
-  }
-
-  fun log(level: LogLevel, message: String) {
-    program.send(LoggingMessage(LocalDateTime.now(), level, message))
-  }
-
-  private fun shutdown() {
-    executor.shutdownNow()
+    natsService.connection.publish("puff.controller.ready", byteArrayOf())
+    //
+    // val dispatcher = natsService.connection.createDispatcher { msg ->
+    //   val message = String(msg.data)
+    //   val nodeInfo = Json.decodeFromString<NodeInfo>(message)
+    //
+    //   val megabytesAllocated = nodeInfo.allocatedMemory / (1024 * 1024)
+    //   val megabytesMax = nodeInfo.maxMemory
+    //
+    //   log(
+    //     LogLevel.DEBUG,
+    //     "Node registered: ${nodeInfo.id} at ${nodeInfo.host} with $megabytesAllocated/$megabytesMax MB allocated."
+    //   )
+    // }
+    //
+    // dispatcher.subscribe("puff.node.register")
   }
 
   companion object {
 
     @JvmStatic
     fun main(args: Array<String>) {
-      val controller = Controller()
-      controller.start()
+      Controller().start()
     }
   }
 }
