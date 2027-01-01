@@ -54,8 +54,9 @@ abstract class PuffApplication(
     executor.submit {
       try {
         initialize()
-      } catch (e: Exception) {
-        log(LogLevel.ERROR, "Error during initialize: ${e.message}")
+      } catch (e: Throwable) {
+        log(LogLevel.ERROR, "Error during initialize: ${e::class.simpleName}: ${e.message}")
+        e.printStackTrace()
       }
     }
 

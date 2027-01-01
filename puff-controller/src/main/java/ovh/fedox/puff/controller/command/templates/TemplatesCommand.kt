@@ -22,7 +22,7 @@ import ovh.fedox.puff.controller.template.TemplateService
 class TemplatesCommand(val application: PuffApplication, val templateService: TemplateService) : Command {
 
   override val name: String = "templates"
-  override val aliases: List<String> = listOf("t")
+  override val aliases: List<String> = listOf("t", "template")
   override val description: String = "See a list of all templates or create a new one"
   override val usage: String = "templates"
 

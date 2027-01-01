@@ -14,6 +14,7 @@ rootProject.name = "puff"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+  includeBuild("puff-build-logic")
   repositories {
     gradlePluginPortal()
     mavenCentral()

@@ -13,6 +13,7 @@ package ovh.fedox.puff.controller.command.templates
 
 import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.console.command.model.Command
+import ovh.fedox.puff.console.tui.theme.Styles
 import ovh.fedox.puff.controller.template.TemplateService
 
 class TemplatesCreateCommand(val templateService: TemplateService) : Command {
@@ -36,9 +37,9 @@ class TemplatesCreateCommand(val templateService: TemplateService) : Command {
     val templateName = args[0]
 
     if (templateService.create(templateName)) {
-      log(LogLevel.INFO, "Template '$templateName' created successfully.")
+      log(LogLevel.INFO, "Template '${Styles.PRIMARY.render(templateName)}' created successfully.")
     } else {
-      log(LogLevel.ERROR, "Template '$templateName' already exists.")
+      log(LogLevel.ERROR, "Template '${Styles.ERROR.render(templateName)}' already exists.")
     }
   }
 }

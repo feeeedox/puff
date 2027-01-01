@@ -22,11 +22,12 @@ import ovh.fedox.puff.console.tui.components.YesNoModel
 import ovh.fedox.puff.console.tui.theme.Styles
 
 class ConfirmationView(
-  prompt: String, defaultValue: Boolean = true, val onConfirm: () -> Unit, val onCancel: () -> Unit
+  prompt: String, defaultValue: Boolean = true, val warning: String? = null, val onConfirm: () -> Unit,
+  val onCancel: () -> Unit
 ) : Model {
 
-  private var terminalWidth: Int = 80
-  val yesNoModel = YesNoModel(prompt, defaultValue)
+  private var terminalWidth: Int = 140
+  val yesNoModel = YesNoModel(prompt, defaultValue, warning)
 
   override fun init(): Command? {
     return null

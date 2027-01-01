@@ -9,10 +9,14 @@
  * Contact: florian@familie-ohldag.de
  */
 
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
   application
   id("java")
   kotlin("jvm")
+  id("core-convention")
   alias(libs.plugins.shadow)
 }
 
@@ -26,10 +30,15 @@ repositories {
 dependencies {
   implementation(projects.puffCommon)
   implementation(projects.puffConsole)
+
+  "runtimeDownload"(libs.nats)
+  "runtimeDownload"(libs.kotlinxSerializationJson)
+  "runtimeDownload"(libs.tui4j)
+
+  compileOnly(libs.nats)
+  compileOnly(libs.kotlinxSerializationJson)
+  compileOnly(libs.tui4j)
   implementation(libs.bundles.nightConfig)
-  implementation(libs.nats)
-  implementation(libs.kotlinxSerializationJson)
-  implementation(libs.tui4j)
 }
 
 tasks.test {
@@ -61,22 +70,42 @@ tasks.shadowJar {
   mergeServiceFiles()
 
   manifest {
-    attributes["Main-Class"] = "ovh.fedox.puff.controller.Controller"
+    attributes(
+      "Main-Class" to "ovh.fedox.puff.common.PuffLauncher",
+      "Puff-Main-Class" to "ovh.fedox.puff.controller.Controller"
+    )
   }
+
+  dependsOn(tasks.named("generateLibraryVersions"))
 
   finalizedBy(deployTesting)
 }
 
 
 application {
-  mainClass.set("ovh.fedox.puff.controller.Controller")
+  mainClass.set("ovh.fedox.puff.common.PuffLauncher")
 }
 
-val deployTesting by tasks.registering(Copy::class) {
+val deployTesting by tasks.registering {
   dependsOn(tasks.shadowJar)
-  from(tasks.shadowJar.flatMap { it.archiveFile })
-  into("/mnt/externe_ssd/Development/projects/puff/testing/controller")
-  rename { "puff-controller-${project.version}.jar" }
+  doLast {
+    val dest = file("/mnt/externe_ssd/Development/projects/puff/testing/controller")
+    val jarFile = tasks.shadowJar.flatMap { it.archiveFile }.get().asFile
+    val finalFile = dest.resolve("puff-controller-${project.version}.jar")
+    val tempFile = dest.resolve("puff-controller-${project.version}.jar.new")
+
+    copy {
+      from(jarFile)
+      into(dest)
+      rename { "puff-controller-${project.version}.jar.new" }
+    }
+
+    Files.move(
+      tempFile.toPath(),
+      finalFile.toPath(),
+      StandardCopyOption.ATOMIC_MOVE
+    )
+  }
 }
 
 tasks.jar {

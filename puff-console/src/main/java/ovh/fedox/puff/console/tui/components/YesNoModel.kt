@@ -16,10 +16,16 @@ import com.williamcallahan.tui4j.compat.bubbletea.KeyPressMessage
 import com.williamcallahan.tui4j.compat.bubbletea.Message
 import com.williamcallahan.tui4j.compat.bubbletea.Model
 import com.williamcallahan.tui4j.compat.bubbletea.UpdateResult
+import com.williamcallahan.tui4j.compat.lipgloss.Style
 import ovh.fedox.puff.console.tui.model.Confirmable
+import ovh.fedox.puff.console.tui.theme.Colors
 import ovh.fedox.puff.console.tui.theme.Styles
 
-class YesNoModel(val question: String, defaultValue: Boolean) : Model, Confirmable {
+class YesNoModel(
+  val question: String,
+  defaultValue: Boolean,
+  val warning: String? = null
+) : Model, Confirmable {
 
   private var value: Boolean = defaultValue
   private var confirmed: Boolean = false
@@ -51,13 +57,21 @@ class YesNoModel(val question: String, defaultValue: Boolean) : Model, Confirmab
     val noBtn = renderButton("No", active = !value)
     val hint = Styles.HINT.render("←/→ or tab to toggle • enter to confirm")
 
-    return """
-      $prompt
+    val warningBlock = if (!warning.isNullOrBlank()) {
+      val bar = Style.newStyle().foreground(Colors.RED).bold(true).render("┃")
+      val text = Style.newStyle().foreground(Colors.RED).render(warning)
+      "\n  $bar $text\n"
+    } else {
+      "\n"
+    }
 
-        $yesBtn  $noBtn
-
-        $hint
-    """.trimIndent()
+    return buildString {
+      appendLine(prompt)
+      appendLine(warningBlock)
+      appendLine("  $yesBtn  $noBtn")
+      appendLine()
+      append("  $hint")
+    }
   }
 
   private fun renderButton(label: String, active: Boolean): String {

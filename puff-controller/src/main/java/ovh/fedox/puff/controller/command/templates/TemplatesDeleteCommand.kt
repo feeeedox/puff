@@ -39,14 +39,27 @@ class TemplatesDeleteCommand(val application: PuffApplication, val templateServi
   override fun execute(args: List<String>, log: (LogLevel, String) -> Unit) {
     val templateName = args[0]
 
+    if (!templateService.templates.containsKey(templateName)) {
+      log(LogLevel.ERROR, "Template '${Styles.ERROR.render(templateName)}' does not exist.")
+      return
+    }
+
     val confirmationView =
-      ConfirmationView("Do you really want to delete the template '$templateName'?", defaultValue = false, onConfirm = {
-        log(LogLevel.INFO, "Template '${Styles.PRIMARY.render(templateName)}' deleted successfully.")
-        application.sendMessage(GoBackMessage())
-      }, onCancel = {
-        log(LogLevel.INFO, "Deletion of template '${Styles.PRIMARY.render(templateName)}' cancelled.")
-        application.sendMessage(GoBackMessage())
-      })
+      ConfirmationView(
+        "Do you really want to delete the template '$templateName'?", defaultValue = false,
+        "This action cannot be undone!", onConfirm = {
+
+          if (templateService.delete(templateName)) {
+            log(LogLevel.INFO, "Template '${Styles.PRIMARY.render(templateName)}' deleted successfully.")
+          } else {
+            log(LogLevel.ERROR, "Failed to delete template '${Styles.ERROR.render(templateName)}'.")
+          }
+
+          application.sendMessage(GoBackMessage())
+        }, onCancel = {
+          log(LogLevel.INFO, "Deletion of template '${Styles.PRIMARY.render(templateName)}' cancelled.")
+          application.sendMessage(GoBackMessage())
+        })
 
     application.switchView(confirmationView)
   }

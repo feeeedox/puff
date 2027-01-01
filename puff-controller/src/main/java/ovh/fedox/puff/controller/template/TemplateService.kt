@@ -54,4 +54,12 @@ class TemplateService(val workDirectory: Path) {
   fun all(): List<String> {
     return templates.keys().toList()
   }
+
+  fun delete(templateName: String): Boolean {
+    val templatePath = templates[templateName] ?: return false
+
+    templatePath.toFile().deleteRecursively()
+    templates.remove(templateName)
+    return true
+  }
 }

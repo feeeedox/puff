@@ -9,9 +9,13 @@
  * Contact: florian@familie-ohldag.de
  */
 
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
   application
   id("java")
+  id("core-convention")
   kotlin("jvm")
   alias(libs.plugins.shadow)
 }
@@ -24,12 +28,18 @@ repositories {
 }
 
 dependencies {
+  "runtimeDownload"(libs.nats)
+  "runtimeDownload"(libs.kotlinxSerializationJson)
+  "runtimeDownload"(libs.tui4j)
+
+  compileOnly(libs.nats)
+  compileOnly(libs.kotlinxSerializationJson)
+  compileOnly(libs.tui4j)
+
+  implementation(libs.bundles.nightConfig)
+
   implementation(projects.puffCommon)
   implementation(projects.puffConsole)
-  implementation(libs.kotlinxSerializationJson)
-  implementation(libs.bundles.nightConfig)
-  implementation(libs.nats)
-  implementation(libs.tui4j)
   testImplementation(kotlin("test"))
 }
 
@@ -62,7 +72,10 @@ tasks.shadowJar {
   mergeServiceFiles()
 
   manifest {
-    attributes["Main-Class"] = "ovh.fedox.puff.node.Node"
+    attributes(
+      "Main-Class" to "ovh.fedox.puff.common.PuffLauncher",
+      "Puff-Main-Class" to "ovh.fedox.puff.node.Node"
+    )
   }
 
   finalizedBy(deployTesting)
@@ -73,11 +86,26 @@ application {
   mainClass.set("ovh.fedox.puff.node.Node")
 }
 
-val deployTesting by tasks.registering(Copy::class) {
+val deployTesting by tasks.registering {
   dependsOn(tasks.shadowJar)
-  from(tasks.shadowJar.flatMap { it.archiveFile })
-  into("/mnt/externe_ssd/Development/projects/puff/testing/node")
-  rename { "puff-node-${project.version}.jar" }
+  doLast {
+    val dest = file("/mnt/externe_ssd/Development/projects/puff/testing/node")
+    val jarFile = tasks.shadowJar.flatMap { it.archiveFile }.get().asFile
+    val finalFile = dest.resolve("puff-node-${project.version}.jar")
+    val tempFile = dest.resolve("puff-node-${project.version}.jar.new")
+
+    copy {
+      from(jarFile)
+      into(dest)
+      rename { "puff-node-${project.version}.jar.new" }
+    }
+
+    Files.move(
+      tempFile.toPath(),
+      finalFile.toPath(),
+      StandardCopyOption.ATOMIC_MOVE
+    )
+  }
 }
 
 tasks.jar {

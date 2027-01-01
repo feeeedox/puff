@@ -30,6 +30,12 @@ object Styles {
   val TABLE_CELL_SELECTED: Style = Style.newStyle().bold(true).foreground(Colors.PRIMARY)
   val TABLE_CELL: Style = Style.newStyle().foreground(Colors.WHITE).padding(0, 1)
 
+  val ERROR_BG: Style = Style.newStyle().foreground(Colors.WHITE).background(
+    Colors.RED
+  ).bold(true)
+    .paddingLeft(1)
+    .paddingRight(1)
+
   val BUTTON_ACTIVE: Style = Style.newStyle()
     .foreground(Colors.BLACK)
     .background(Colors.PRIMARY)
