@@ -19,12 +19,18 @@ import ovh.fedox.puff.console.tui.theme.Styles
 class HelpCommand(val commandService: CommandService) : Command {
 
   override val name = "help"
-
-  override val aliases = listOf("h", "?", "fuck", "wtf")
-
+  override val aliases = listOf("h", "?")
   override val description = "Displays help information for available commands"
-
   override val usage: String = "help [command]"
+
+  private fun formatLine(command: Command, prefix: String = "~"): String {
+    val label = command.usage ?: command.name
+    val desc = command.description?.takeIf { it.isNotBlank() }
+      ?.let { " ${Styles.MUTED.render("-")} $it" }
+      .orEmpty()
+
+    return "${Styles.MUTED.render(prefix)} ${Styles.PRIMARY.render(label)}$desc"
+  }
 
   override fun execute(
     args: List<String>,
@@ -34,26 +40,34 @@ class HelpCommand(val commandService: CommandService) : Command {
       val commandName = args[0]
       val command = commandService.commandByName(commandName)
 
-      if (command != null) {
-        log(LogLevel.INFO, "Command: ${command.name}")
-        log(LogLevel.INFO, "Aliases: ${command.aliases.joinToString(", ")}")
-        log(LogLevel.INFO, "Usage: ${command.usage}")
-        log(LogLevel.INFO, "Description: ${command.description}")
-      } else {
+      if (command == null) {
         log(LogLevel.ERROR, "Command '$commandName' not found.")
+        return
+      }
+
+      log(LogLevel.INFO, "Command: ${command.name}")
+      if (command.aliases.isNotEmpty()) {
+        log(LogLevel.INFO, "Aliases: ${command.aliases.joinToString(", ")}")
+      }
+      log(LogLevel.INFO, "Usage: ${command.usage ?: command.name}")
+      command.description?.takeIf { it.isNotBlank() }?.let {
+        log(LogLevel.INFO, "Description: $it")
+      }
+
+      if (command.subcommands.isNotEmpty()) {
+        log(LogLevel.INFO, "Subcommands:")
+        command.subcommands.forEach { subcommand ->
+          log(LogLevel.INFO, "  ${formatLine(subcommand)}")
+        }
       }
     } else {
       log(LogLevel.INFO, "Available commands:")
 
       commandService.commands.forEach { command ->
-        log(
-          LogLevel.INFO,
-          "${Styles.MUTED.render("~")} ${Styles.PRIMARY.render(command.usage)} ${
-            Styles.MUTED.render(
-              "-"
-            )
-          } ${command.description}"
-        )
+        log(LogLevel.INFO, formatLine(command))
+        command.subcommands.forEach { subcommand ->
+          log(LogLevel.INFO, "  ${formatLine(subcommand, prefix = "↳")}")
+        }
       }
     }
   }

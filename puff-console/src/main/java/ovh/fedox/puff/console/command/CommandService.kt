@@ -29,6 +29,28 @@ class CommandService(val application: PuffApplication) {
   }
 
   fun registerCommand(command: Command) {
+    if (exists(command.name)) {
+      throw IllegalArgumentException("Command with name '${command.name}' already exists.")
+    }
+
+    if (command.aliases.any { exists(it) }) {
+      throw IllegalArgumentException("Command with alias '${command.aliases.first { exists(it) }}' already exists.")
+    }
+
+    if (command.subcommands.any { exists(it.name) }) {
+      throw IllegalArgumentException(
+        "Subcommand with name '${command.subcommands.first { exists(it.name) }.name}' already exists."
+      )
+    }
+
+    if (command.subcommands.any { it.subcommands.isNotEmpty() }) {
+      throw IllegalArgumentException("Subcommands cannot have subcommands.")
+    }
+
+    if (command.subcommands.any { it.aliases.isNotEmpty() }) {
+      throw IllegalArgumentException("Subcommands cannot have aliases.")
+    }
+
     commands.add(command)
   }
 
@@ -41,7 +63,10 @@ class CommandService(val application: PuffApplication) {
   }
 
   fun executeCommand(name: String, args: List<String>, logger: (LogLevel, String) -> Unit) {
-    val command = commandByName(name) ?: return
+    val command = commandByName(name) ?: run {
+      logger(LogLevel.ERROR, "Unknown command '$name'.")
+      return
+    }
 
     val minArgs = command.minArgs
     val maxArgs = command.maxArgs
@@ -57,8 +82,35 @@ class CommandService(val application: PuffApplication) {
       return
     }
 
-    command.execute(args) { level, message ->
-      logger(level, message)
+    if (command.subcommands.isNotEmpty() && args.isNotEmpty()) {
+      val subcommandName = args[0]
+      val subcommand =
+        command.subcommands.firstOrNull { it.name == subcommandName || it.aliases.contains(subcommandName) }
+
+      if (subcommand != null) {
+        val subcommandArgs = args.drop(1)
+
+        val minSubArgs = subcommand.minArgs
+        val maxSubArgs = subcommand.maxArgs
+
+        if (minSubArgs != null && subcommandArgs.size < minSubArgs) {
+          logger(LogLevel.ERROR, "Not enough arguments for subcommand '$subcommandName'. Usage: ${subcommand.usage}")
+          return
+        }
+
+        if (maxSubArgs != null && subcommandArgs.size > maxSubArgs) {
+          logger(LogLevel.ERROR, "Too many arguments for subcommand '$subcommandName'. Usage: ${subcommand.usage}")
+          return
+        }
+
+        subcommand.execute(subcommandArgs, logger)
+        return
+      } else {
+        logger(LogLevel.ERROR, "Unknown subcommand '$subcommandName' for command '$name'.")
+        return
+      }
     }
+
+    command.execute(args, logger)
   }
 }

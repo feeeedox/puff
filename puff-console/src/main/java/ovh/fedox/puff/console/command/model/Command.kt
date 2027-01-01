@@ -16,13 +16,24 @@ import ovh.fedox.puff.common.log.LogLevel
 interface Command {
 
   val name: String
+  
   val aliases: List<String>
-  val description: String
-  val usage: String
+    get() = emptyList()
+
+  val description: String?
+    get() = null
+
+  val usage: String?
+    get() = null
+
   val minArgs: Int?
     get() = null
+
   val maxArgs: Int?
     get() = null
 
-  fun execute(args: List<String>, log: (LogLevel, String) -> Unit)
+  val subcommands: List<Command>
+    get() = emptyList()
+
+  fun execute(args: List<String>, log: (LogLevel, String) -> Unit) {}
 }

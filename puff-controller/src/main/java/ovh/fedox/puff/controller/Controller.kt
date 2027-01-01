@@ -15,7 +15,9 @@ import java.nio.file.Path
 import ovh.fedox.puff.console.PuffApplication
 import ovh.fedox.puff.controller.command.NodesCommand
 import ovh.fedox.puff.controller.command.SetupCommand
+import ovh.fedox.puff.controller.command.templates.TemplatesCommand
 import ovh.fedox.puff.controller.node.NodeRegistry
+import ovh.fedox.puff.controller.template.TemplateService
 
 class Controller : PuffApplication(
   clientName = "puff-controller",
@@ -23,31 +25,23 @@ class Controller : PuffApplication(
 ) {
 
   private val nodeRegistry = NodeRegistry(this)
+  private val templateService = TemplateService(workingDirectory)
 
   override fun registerCommands() {
     commandService.registerCommand(NodesCommand(nodeRegistry))
     commandService.registerCommand(SetupCommand(this))
+    commandService.registerCommand(TemplatesCommand(this, templateService))
   }
 
   override fun bootstrap() {
+    templateService.initialize()
     nodeRegistry.startDispatcher()
 
     natsService.connection.publish("puff.controller.ready", byteArrayOf())
-    //
-    // val dispatcher = natsService.connection.createDispatcher { msg ->
-    //   val message = String(msg.data)
-    //   val nodeInfo = Json.decodeFromString<NodeInfo>(message)
-    //
-    //   val megabytesAllocated = nodeInfo.allocatedMemory / (1024 * 1024)
-    //   val megabytesMax = nodeInfo.maxMemory
-    //
-    //   log(
-    //     LogLevel.DEBUG,
-    //     "Node registered: ${nodeInfo.id} at ${nodeInfo.host} with $megabytesAllocated/$megabytesMax MB allocated."
-    //   )
-    // }
-    //
-    // dispatcher.subscribe("puff.node.register")
+  }
+
+  override fun shutdownHook() {
+    nodeRegistry.shutdown()
   }
 
   companion object {

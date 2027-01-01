@@ -14,7 +14,6 @@ package ovh.fedox.puff.node
 import ovh.fedox.puff.common.log.LogLevel
 import ovh.fedox.puff.console.PuffApplication
 import ovh.fedox.puff.node.command.SetupCommand
-import ovh.fedox.puff.node.command.TimeoutCommand
 import ovh.fedox.puff.node.config.NodeConfig
 import ovh.fedox.puff.node.controller.ControllerService
 
@@ -31,12 +30,11 @@ class Node : PuffApplication(clientName = "puff-node") {
 
   override fun registerCommands() {
     commandService.registerCommand(SetupCommand(this))
-    commandService.registerCommand(TimeoutCommand(this))
   }
 
   override fun bootstrap() {
     this.controllerService = ControllerService(this)
-    
+
     log(LogLevel.INFO, "Registering node with the controller...")
     controllerService.connect()
   }

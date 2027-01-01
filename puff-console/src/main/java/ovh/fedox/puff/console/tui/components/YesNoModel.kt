@@ -25,7 +25,6 @@ class YesNoModel(val question: String, defaultValue: Boolean) : Model, Confirmab
   private var confirmed: Boolean = false
 
   override fun init(): Command? {
-
     return null
   }
 

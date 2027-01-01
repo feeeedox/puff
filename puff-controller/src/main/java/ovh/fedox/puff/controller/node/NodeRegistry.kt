@@ -25,7 +25,12 @@ import ovh.fedox.puff.controller.node.model.RegisteredNode
 class NodeRegistry(val controller: Controller) {
 
   val nodes = ConcurrentHashMap<String, RegisteredNode>()
-  private val scheduler = Executors.newSingleThreadScheduledExecutor()
+
+  private val scheduler = Executors.newSingleThreadScheduledExecutor { runnable ->
+    Thread(runnable, "node-registry-cleanup").apply {
+      isDaemon = true
+    }
+  }
 
   init {
     scheduler.scheduleAtFixedRate({
@@ -96,6 +101,10 @@ class NodeRegistry(val controller: Controller) {
         false
       }
     }
+  }
+
+  fun shutdown() {
+    scheduler.shutdownNow()
   }
 
   fun register(node: NodeInfo) {
