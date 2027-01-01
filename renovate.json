@@ -11,7 +11,9 @@
     "custom.regex"
   ],
   "rebaseWhen": "conflicted",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "labels": [
     "dependencies"
   ],
